@@ -17,6 +17,14 @@ This is an independent project. It is not made, reviewed or endorsed by Anthropi
 The plugin holds instructions only. It has no hooks, no commands that run programs, no MCP server
 and no settings.
 
+## Example prompts
+
+- "I want to plan a weekend trip. Before you suggest anything, ask me three questions with options."
+- "Ask me what you need to know before you draft the email, as questions with options."
+- `/swipe-question-cards:demo` in Claude Code, for a sample deck that explains the gestures.
+
+Claude also uses the cards on its own whenever it would ask clarifying questions that have options.
+
 ## Remote script
 
 The cards need code that runs in the frame of the form Claude draws, and a skill cannot carry a
@@ -45,6 +53,16 @@ the CDN serves.
 
 The plugin collects nothing. The answers a user gives go to Claude as an ordinary message in the
 conversation, exactly as with Claude's own question form, and nowhere else.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Remedy |
+|---|---|---|
+| Only the card's title shows, then a plain form after 20 seconds | The script did not load, for example on a network that blocks the CDN | Use the plain form, which works as usual, or check that `cdn.jsdelivr.net` is reachable |
+| Claude asks its questions as plain text | The surface has no `show_widget` tool, as in Claude Code in a terminal | None needed; the skill applies only where the tool exists |
+| A swipe does nothing | A version before 0.2.0, which took touch only | Update the plugin |
+
+Problems and security reports: https://github.com/leon-gondelman/swipe-question-cards/issues
 
 ## Source and license
 
