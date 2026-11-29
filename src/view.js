@@ -99,7 +99,11 @@ function mountCards(form) {
   form.classList.add("sc-on");
   var cap = el("span", "sc-cap");
   cap.setAttribute("aria-hidden", "true");
-  if (head) head.appendChild(cap);
+  if (head) {
+    head.appendChild(cap);
+    /* Right edge of the header's content box, whatever layout the host gives the header. */
+    cap.style.right = getComputedStyle(head).paddingRight;
+  }
   var stamp = el("div", "sc-stamp");
   stamp.setAttribute("aria-hidden", "true");
   form.appendChild(stamp);

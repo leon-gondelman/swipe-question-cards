@@ -5,7 +5,8 @@
 .sc-on > .elicit-body { flex: 1 1 auto; display: flex; flex-direction: column; }
 .sc-off { display: none !important; }
 
-.sc-cap { margin-left: auto; float: right; padding-left: 8px; font-size: 13px; color: var(--text-muted); white-space: nowrap; }
+.sc-on .elicit-header { position: relative; }
+.sc-cap { position: absolute; top: 50%; transform: translateY(-50%); font-size: 13px; color: var(--text-muted); white-space: nowrap; }
 .sc-on .elicit-question { white-space: normal; overflow-wrap: anywhere; }
 .sc-on .elicit-question:focus, .sc-sum:focus { outline: none; }
 
