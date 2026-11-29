@@ -1,0 +1,53 @@
+# Swipe question cards
+
+A plugin that makes Claude ask its multiple-choice questions as a deck of cards: one question per
+card, a tap or a swipe to the right answers, a swipe to the left skips, and one press of Continue on
+the last card sends every answer. It works wherever Claude has the `show_widget` tool: in chat and in
+Code sessions, on a computer (mouse, trackpad, keys) and on a phone (touch).
+
+This is an independent project. It is not made, reviewed or endorsed by Anthropic.
+
+## Skills
+
+| Skill | Purpose |
+|---|---|
+| `swipe-question-cards` | Tells Claude to draw a round of one to four questions with options as a card deck in place of a plain inline form |
+| `demo` | Shows a sample deck with small arrows that point out the two swipes; nothing in it is acted on |
+
+The plugin holds instructions only. It has no hooks, no commands that run programs, no MCP server
+and no settings.
+
+## Remote script
+
+The cards need code that runs in the frame of the form Claude draws, and a skill cannot carry a
+file into that frame. Each round therefore loads one script from this project's public repository
+through the jsDelivr CDN, at a fixed release:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.2.0/dist/swipe-cards.js"></script>
+```
+
+- **What it reads:** the form's markup, which options are chosen, and what is typed in the note fields.
+- **What it changes:** the layout of that form, and the chosen state of an option when a swipe chooses
+  or clears it.
+- **What it does not do:** it makes no network request, stores nothing and sends no message. The
+  released file contains no `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `postMessage`,
+  storage or cookie call, and loads no further script. Answers leave only through the form's own
+  Continue.
+- **If the script does not load:** after 20 seconds the plain form appears and works as usual.
+
+The source is in `src/` of the repository, about 950 lines in five files; `dist/swipe-cards.js` is
+those files joined, not minified. A release tag is never moved. The repository's README lists the
+commit and the SHA-384 checksum of every release, with a command that compares them with the file
+the CDN serves.
+
+## Data
+
+The plugin collects nothing. The answers a user gives go to Claude as an ordinary message in the
+conversation, exactly as with Claude's own question form, and nowhere else.
+
+## Source and license
+
+Repository: https://github.com/leon-gondelman/swipe-question-cards
+
+MIT License, see `LICENSE`.

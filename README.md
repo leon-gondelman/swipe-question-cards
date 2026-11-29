@@ -138,7 +138,7 @@ it knowing this:
 - **What it does not do:** it makes no network request, stores nothing and sends no message. The released
   file contains no `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `postMessage`, storage or cookie
   call, and loads no further script. Answers leave only through the form's own Continue.
-- **Where to read it:** `src/` holds the source, about 850 lines in five files. `dist/swipe-cards.js` is
+- **Where to read it:** `src/` holds the source, about 950 lines in five files. `dist/swipe-cards.js` is
   those files joined, not minified; `node build.mjs` rebuilds it.
 
 A release tag is never moved; a fix gets a new tag. To check that the CDN serves the reviewed file,
