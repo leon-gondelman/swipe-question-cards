@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=390, initial-scale=1">
+<title>Swipe cards: host harness</title>
+<style id="host-css">
+/* Approximation of the host's design tokens (light and dark). Values are plausible, not the real ones. */
+:root{
+  color-scheme:light;
+  --surface-0:#F0EEE6; --surface-1:#FAF9F5; --surface-2:#FFFFFF; --surface-3:#F5F4ED; --surface-popover:#FFFFFF; --surface-panel:#FFFFFF;
+  --bg-neutral:rgba(20,20,19,.06); --bg-accent:rgba(44,132,219,.12); --bg-danger:rgba(200,50,50,.12);
+  --text-primary:rgba(20,20,19,.9); --text-secondary:#3D3D3A; --text-muted:#73726C; --text-disabled:rgba(20,20,19,.35);
+  --text-accent:#1B67B2; --text-danger:#B53333;
+  --border:rgba(0,0,0,.08); --border-strong:rgba(0,0,0,.16); --border-stronger:rgba(0,0,0,.3); --border-accent:rgba(44,132,219,.25);
+  --fill-primary:#141413; --on-primary:#FFFFFF; --fill-secondary:rgba(20,20,19,.06); --fill-ghost-hover:rgba(20,20,19,.05);
+  --fill-ghost-selected:rgba(20,20,19,.08); --fill-accent:#2C84DB; --on-accent:#FFFFFF; --fill-brand:#D97757; --on-brand:#FFFFFF;
+  --fill-disabled:rgba(20,20,19,.1);
+  --radius:8px; --h-control:36px;
+  --font-sans:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --font-voice:"Newsreader","Noto Serif","DejaVu Serif",Georgia,"Times New Roman",serif;
+  --font-mono:ui-monospace,Menlo,monospace;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --surface-0:#1F1E1D; --surface-1:#262624; --surface-2:#30302E; --surface-3:#3A3A37; --surface-popover:#303030; --surface-panel:#30302E;
+  --bg-neutral:rgba(250,249,245,.08); --bg-accent:rgba(74,158,240,.18); --bg-danger:rgba(230,90,90,.18);
+  --text-primary:rgba(250,249,245,.92); --text-secondary:#C2C0B6; --text-muted:#9C9A92; --text-disabled:rgba(250,249,245,.35);
+  --text-accent:#7DB8F2; --text-danger:#F08A8A;
+  --border:rgba(255,255,255,.1); --border-strong:rgba(255,255,255,.18); --border-stronger:rgba(255,255,255,.34); --border-accent:rgba(74,158,240,.4);
+  --fill-primary:#FAF9F5; --on-primary:#141413; --fill-secondary:rgba(250,249,245,.08); --fill-ghost-hover:rgba(250,249,245,.06);
+  --fill-ghost-selected:rgba(250,249,245,.1); --fill-accent:#4A9EF0; --on-accent:#FFFFFF; --fill-brand:#D97757; --on-brand:#FFFFFF;
+  --fill-disabled:rgba(250,249,245,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-1);color:var(--text-primary);font:400 16px/1.7 var(--font-sans);-webkit-font-smoothing:antialiased}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+h1,h2,h3{font-weight:500;margin:0 0 .5em}
+h1{font-size:22px} h2{font-size:18px} h3{font-size:16px}
+p{margin:0 0 1em}
+/* No generic button rule: in the real host a plain <button> keeps the browser default look. */
+input,textarea{font:inherit;width:100%;min-height:var(--h-control);padding:6px 12px;background:var(--surface-2);color:var(--text-primary);
+  border:.5px solid var(--border-strong);border-radius:var(--radius);line-height:1.5}
+textarea{min-height:64px}
+:focus-visible{outline:2px solid var(--fill-accent);outline-offset:2px}
+/* HARNESS ONLY: stand-in for the Tabler outline icon webfont, which the real host loads itself.
+   The CDN is not reachable from the test sandbox, so each ti-* class is drawn with an inline SVG mask. */
+.ti{display:inline-block;width:1em;height:1em;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat;vertical-align:-.125em}
+</style>
+<style>
+/* Page chrome of the harness itself (not passed into the widget frame). */
+html{overflow-x:hidden}
+.phone{width:390px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+.bar{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:var(--surface-1);border-bottom:.5px solid var(--border-strong);font-weight:500}
+.bar a{font-size:13px;font-weight:400;color:var(--text-accent);text-decoration:none;margin-left:10px}
+.chat{flex:1;padding:16px 0 120px;display:flex;flex-direction:column;gap:14px}
+.user{align-self:flex-end;max-width:80%;margin-right:16px;padding:10px 14px;border-radius:16px;background:var(--surface-0);line-height:1.4;overflow-wrap:anywhere}
+.reply{margin:0 20px;font-family:var(--font-voice);font-size:16.5px;line-height:1.5}
+#slot{align-self:center}
+#slot iframe{display:block;width:100%;border:0;background:transparent;color-scheme:inherit}
+.filler{margin:0 20px;color:var(--text-muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="bar"><span>Chat (harness)</span><span id="links"></span></div>
+  <div class="chat" id="chat">
+    <div class="user">Plan a small user study, its report and the talk presenting it.</div>
+    <div class="reply">Four questions settle the scope before the plan is drafted. One swipe answers each card.</div>
+    <div id="slot"></div>
+    <div class="filler" id="filler"></div>
+  </div>
+</div>
+<script>
+/* ===== DATA: harness settings (query string: ?w=380|340&theme=light|dark) ===== */
+const ICONS = {
+  "arrow-right": "M5 12h14M13 18l6-6M13 6l6 6",
+  "arrow-left": "M5 12h14M5 12l6 6M5 12l6-6",
+  "arrow-up": "M12 5v14M18 11l-6-6M6 11l6-6",
+  "arrow-down": "M12 5v14M18 13l-6 6M6 13l6 6",
+  "arrow-up-left": "M7 7l10 10M16 7H7v9",
+  "arrow-up-right": "M17 7L7 17M8 7h9v9",
+  "arrow-down-left": "M17 7L7 17M16 17H7V8",
+  "arrow-down-right": "M7 7l10 10M17 8v9H8",
+  "arrow-back-up": "M9 14l-4-4l4-4M5 10h11a4 4 0 1 1 0 8h-1",
+  "check": "M5 12l5 5l10-10",
+  "pencil": "M4 20h4L18.5 9.5a2.828 2.828 0 1 0-4-4L4 16v4M13.5 6.5l4 4"
+};
+const FILLER = "Earlier and later chat content stands here so that the page scrolls, as a real conversation does. ";
+/* ===== END DATA ===== */
+
+const qs = new URLSearchParams(location.search);
+const width = +(qs.get("w") || 380), theme = qs.get("theme") || "light";
+document.documentElement.dataset.theme = theme;
+document.getElementById("slot").style.width = width + "px";
+document.getElementById("filler").textContent = FILLER.repeat(12);
+document.getElementById("links").innerHTML = [["380 light", "?w=380"], ["340 dark", "?w=340&theme=dark"]]
+  .map(([t, h]) => `<a href="${h}">${t}</a>`).join("");
+
+const iconCss = Object.entries(ICONS).map(([n, d]) =>
+  `.ti-${n}{--i:url("data:image/svg+xml,${encodeURIComponent(
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${d}"/></svg>`)}")}`).join("\n");
+
+/* The widget fragment is put into a real iframe, as the host does; the frame is resized to its content height.
+   A test may set window.__deck (an object) before load: it then replaces the DECK block of the fragment. */
+/* ===== MOCK of the first-party elicit shell (assumed look and behaviour; the real shell's CSS was not available) =====
+   Behaviour per the spec summary: toggles aria-pressed on pill click respecting data-multi, reveals .elicit-other[data-for]
+   on a data-other pill, blocks native submit, composes one line on .elicit-submit, a fixed line on .elicit-skip.
+   The listener sits on document (the harder case for a script that also listens inside the form). */
+const SHELL_CSS = `
+.elicit{background:var(--surface-popover);border:.5px solid var(--border);border-radius:12px;padding:1rem 1.25rem;box-shadow:0 1px 2px rgba(0,0,0,0.04)}
+.elicit-header{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:13px;color:var(--text-secondary)}
+.elicit-header svg{width:20px;height:20px;flex:none}
+.elicit-body{display:flex;flex-direction:column;gap:16px}
+.elicit-question{display:block;margin-bottom:8px;font-size:14px;font-weight:500}
+.elicit-pills{display:flex;flex-wrap:wrap;gap:8px}
+.elicit-pill{font:inherit;font-size:14px;min-height:36px;padding:0 12px;background:transparent;color:var(--text-primary);border:.5px solid var(--border-strong);border-radius:999px;cursor:pointer}
+.elicit-pill:hover{background:var(--fill-ghost-hover)}
+.elicit-pill[aria-pressed="true"]{background:var(--bg-accent);border-color:var(--border-accent);color:var(--text-accent)}
+.elicit-footer{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:16px;padding-top:12px;border-top:.5px solid var(--border)}
+.elicit-skip,.elicit-submit{font:inherit;font-size:14px;font-weight:500;line-height:1;height:28px;padding:0 9px;border-radius:7px;border:.5px solid var(--border-strong);background:transparent;color:var(--text-primary);cursor:pointer}
+.elicit-skip:hover{background:var(--fill-ghost-hover)}
+.elicit-submit{background:var(--fill-primary);border-color:var(--fill-primary);color:var(--on-primary)}
+.elicit-footer .elicit-submit:hover{opacity:.9}
+.elicit-skip:disabled,.elicit-submit:disabled{opacity:.5;cursor:default}
+@media (max-width:640px){.elicit-skip,.elicit-submit{height:36px;padding:0 13px;border-radius:8px}}
+.elicit[data-submitted]{opacity:.6;pointer-events:none}
+`;
+function shellMock() {
+  const emit = t => { window.__shellSent = (window.__shellSent || []).concat(t); parent.postMessage({ sent: t }, "*"); };
+  const human = n => {
+    let l = n.replace(/_text$/, "").replace(/_file$/, " file").replace(/_other$/, " (other)").replace(/_/g, " ");
+    return l.charAt(0).toUpperCase() + l.slice(1);
+  };
+  document.addEventListener("submit", e => e.preventDefault(), true);
+  document.addEventListener("click", e => {
+    const form = e.target.closest && e.target.closest("form.elicit");
+    if (!form || form.dataset.submitted) return;
+    const pill = e.target.closest(".elicit-pill"), group = pill && pill.closest(".elicit-pills");
+    if (pill && group) {
+      const was = pill.getAttribute("aria-pressed") === "true";
+      if (group.dataset.multi !== "true") group.querySelectorAll(".elicit-pill").forEach(p => p.setAttribute("aria-pressed", "false"));
+      pill.setAttribute("aria-pressed", String(!was));
+      const other = form.querySelector(`.elicit-other[data-for="${group.dataset.name}"]`);
+      if (other) other.hidden = !group.querySelector('.elicit-pill[data-other][aria-pressed="true"]');
+      return;
+    }
+    if (e.target.closest(".elicit-skip")) { form.dataset.submitted = "skip"; emit("(Skipped the form — proceed with defaults)"); return; }
+    if (!e.target.closest(".elicit-submit")) return;
+    const parts = [], full = [];
+    form.querySelectorAll("[data-name]").forEach(el => {
+      let v = el.matches(".elicit-pills")
+        ? [...el.querySelectorAll('.elicit-pill[aria-pressed="true"]')].map(p => p.dataset.value).join(", ")
+        : (el.value || "").trim();
+      if (!v) return;
+      const label = human(el.dataset.name), flat = v.replace(/\s*\n\s*/g, " / ");
+      if (flat.length > 200) { parts.push(`${label}: (${v.length} chars — see below)`); full.push(`${label}: ${v}`); }
+      else parts.push(`${label}: ` + (flat.length > 80 ? `"${flat}"` : flat));
+    });
+    form.dataset.submitted = "submit";
+    emit(form.querySelector(".elicit-header span").textContent + " — " + parts.join(" · ") +
+      (full.length ? "\n\n--- Full content ---\n" + full.join("\n\n") : ""));
+  });
+}
+
+/* The widget fragment is put into a real iframe, as the host does; the frame is resized to its content height.
+   A test may set window.__form (an HTML string) before load: it then replaces the <form class="elicit"> of the fragment.
+   ?shell=0 leaves the shell mock out (the widget must then fall back to sendPrompt). */
+async function mount() {
+  const page = await (await fetch("../dist/sample.html", { cache: "no-store" })).text();
+  let frag = page.slice(page.indexOf("<body>") + 6, page.indexOf("</body>"))
+    .replace('src="swipe-cards.js"', 'src="../dist/swipe-cards.js"');
+  if (window.__form) frag = frag.replace(/<form class="elicit">[\s\S]*?<\/form>/, () => window.__form);
+  const shell = qs.get("shell") !== "0";
+  const hostCss = document.getElementById("host-css").textContent +
+    "\nhtml,body{background:transparent;overflow:hidden}\n" + iconCss + (shell ? SHELL_CSS : "");
+  const f = document.createElement("iframe");
+  f.id = "widget"; f.title = "Inline widget";
+  f.setAttribute("sandbox", "allow-scripts allow-same-origin");
+  f.srcdoc = `<!DOCTYPE html><html lang="en" data-theme="${theme}"><head><meta charset="utf-8"><style>${hostCss}</style>` +
+    `<script>window.sendPrompt=t=>{window.__sent=(window.__sent||[]).concat(t);parent.postMessage({sent:t},"*")};` +
+    `window.openLink=u=>{};${shell ? "(" + shellMock.toString() + ")();" : ""}<\/script></head><body>${frag}</body></html>`;
+  document.getElementById("slot").replaceChildren(f);
+  await new Promise(r => f.addEventListener("load", r, { once: true }));
+  const doc = f.contentDocument, size = () => { f.style.height = Math.max(100, doc.body.offsetHeight) + "px"; };
+  new ResizeObserver(size).observe(doc.body); size();
+  if (f.contentDocument.readyState !== "complete") await new Promise(r => f.contentWindow.addEventListener("load", r, { once: true }));
+  window.__ready = true;
+}
+/* What the widget sends appears as the next user message, and is kept in window.__sent for the tests. */
+addEventListener("message", e => {
+  if (!e.data || typeof e.data.sent !== "string") return;
+  window.__all = (window.__all || []).concat(e.data.sent);
+  const b = document.createElement("div"); b.className = "user"; b.textContent = e.data.sent;
+  document.getElementById("chat").insertBefore(b, document.getElementById("filler"));
+});
+mount();
+</script>
+</body>
+</html>
