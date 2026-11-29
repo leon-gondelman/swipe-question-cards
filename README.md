@@ -24,7 +24,7 @@ rounds as cards wherever the `show_widget` tool is available. Each round loads o
 repository at a fixed release:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.1/dist/swipe-cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.2/dist/swipe-cards.js"></script>
 ```
 
 The script runs inside the form's frame and can read what is typed in that form. It sends nothing
@@ -68,7 +68,11 @@ its look is assumed, not the real one.
   `data-multi="true"`: several answers; taps tick rows, "Done" or swipe right confirms.
 - A pill holds `<b>title</b>` and optionally `<span>subtitle</span>`; plain text also works.
 - The textarea is optional: without one the script adds `elicit-textarea` named `<name>_note`.
-- The `data-name="next"` group is optional and appears on the last card ("Your answers").
+- A group without a question label whose pills are named `next` is optional and appears on the last card
+  ("Your answers"). A question that is named `next` is an ordinary card.
+- In a chat, put the style line from the skill's template before the form. It keeps the form collapsed to
+  its header while the reply streams, so the plain form is not shown before the deck, and it opens the form
+  by itself after 20 seconds if the script never runs.
 - No `style`, `hidden` or `aria-pressed` in the markup; every button has `type="button"`.
 
 ## Gestures and keys

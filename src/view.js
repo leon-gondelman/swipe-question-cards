@@ -6,7 +6,7 @@ var PILL_SHAPE = "border-radius:12px;padding:14px 16px;display:flex;gap:12px;ali
   "text-align:left;width:100%;height:auto;white-space:normal";
 var CHECK_SVG = '<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 9.2l3 3 6-6.4"/></svg>';
 var NEED_ONE = "Select at least one, or swipe left to skip.";
-var MAX_MIN_HEIGHT = 560;
+var MAX_MIN_HEIGHT = 400;
 
 function injectCss(doc) {
   if (doc.getElementById("sc-cards-css")) return;
@@ -26,6 +26,8 @@ function mountCards(form) {
   var hostSkip = form.querySelector(".elicit-skip"), hostSubmit = form.querySelector(".elicit-submit");
   var nextPills = form.querySelector('.elicit-pills[data-name="next"]');
   var nextGroup = nextPills && (nextPills.closest(".elicit-group") || nextPills);
+  /* A question that happens to be named "next" is an ordinary card: the extra group has no question label. */
+  if (nextGroup && nextGroup.querySelector(".elicit-question")) { nextPills = null; nextGroup = null; }
   var groups = Array.prototype.filter.call(body.querySelectorAll(".elicit-group"), function (g) {
     var p = g.querySelector(".elicit-pills");
     return g.querySelector(".elicit-question") && p && p !== nextPills;
@@ -201,6 +203,7 @@ function mountCards(form) {
 
   function render() {
     var i = deck.index, s = deck.isSummary();
+    form.style.minHeight = s || !minH ? "" : minH + "px";
     cards.forEach(function (c, n) { c.group.classList.toggle("sc-off", n !== i); });
     if (nextGroup) nextGroup.classList.toggle("sc-off", !s);
     if (foot) foot.classList.toggle("sc-off", !s);
@@ -219,19 +222,21 @@ function mountCards(form) {
   }
 
   /* Height of the tallest card, as the form's min-height (capped). */
-  var measuredWidth = -1;
+  var measuredWidth = -1, minH = 0;
   function layout() {
     if (lock || swipe.dragging()) return;
     measuredWidth = form.clientWidth;
     var keep = deck.index, h = 0;
     form.style.minHeight = "";
-    for (var n = 0; n <= N; n++) {
+    /* Question cards only: the last card ("Your answers") fits its own content, so its footer stays in view. */
+    for (var n = 0; n < N; n++) {
       showOnly(n);
       h = Math.max(h, form.offsetHeight);
     }
     showOnly(keep);
-    form.style.minHeight = Math.min(h, MAX_MIN_HEIGHT) + "px";
+    minH = Math.min(h, MAX_MIN_HEIGHT);
     render();
+    form.style.minHeight = deck.isSummary() ? "" : minH + "px";
   }
   /* Show card n for measuring, without touching the deck. */
   function showOnly(n) {
