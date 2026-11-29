@@ -35,7 +35,7 @@ Pass exactly this to `show_widget`, with your own title, questions and options. 
 <div class="elicit-group"><div class="elicit-pills" data-name="next" data-multi="false"><button type="button" class="elicit-pill" data-value="More questions">More questions</button></div></div>
 </div>
 <div class="elicit-footer"><button type="button" class="elicit-skip">Skip</button><button type="button" class="elicit-submit">Continue</button></div></form>
-<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.2.0/dist/swipe-cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@040a70ff74260631bf34c75d533abb4cdc83c203/dist/swipe-cards.js" integrity="sha384-uAe9RrL/+/X3JKurhKJeVW414Bb8f64KGcOZDT/uguPl+RRSFpW+tvd0iutC2zLB" crossorigin="anonymous"></script>
 ```
 
 ## Rules for the deck
@@ -48,7 +48,7 @@ Pass exactly this to `show_widget`, with your own title, questions and options. 
 6. Do not add a text field. The script adds a note field to every card.
    Keep the last group of the template, the one without a question, as it is: it puts a "More questions" option on the last card. Give no question the name `next`.
 7. Sentence case everywhere, no exclamation marks, no emoji.
-8. The style line and the script line stay exactly as written. The script is the user's own published code, pinned to a release.
+8. The style line and the script line stay exactly as written. The script is the plugin author's published code at one fixed commit, and the `integrity` value makes the browser refuse any other file.
 9. Write any explanation as normal text before the widget, in one or two sentences. Write nothing after it.
 
 ## Demo

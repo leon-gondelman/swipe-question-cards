@@ -25,7 +25,7 @@ Write one sentence saying that this is a sample deck, that a swipe to the right 
 <div class="elicit-group"><div class="elicit-pills" data-name="next" data-multi="false"><button type="button" class="elicit-pill" data-value="More questions">More questions</button></div></div>
 </div>
 <div class="elicit-footer"><button type="button" class="elicit-skip">Skip</button><button type="button" class="elicit-submit">Continue</button></div></form>
-<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.2.0/dist/swipe-cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@040a70ff74260631bf34c75d533abb4cdc83c203/dist/swipe-cards.js" integrity="sha384-uAe9RrL/+/X3JKurhKJeVW414Bb8f64KGcOZDT/uguPl+RRSFpW+tvd0iutC2zLB" crossorigin="anonymous"></script>
 ```
 
 When the answer line arrives, say in one sentence which answers came back, so the user sees what the cards send. Do not act on them.

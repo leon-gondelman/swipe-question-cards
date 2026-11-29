@@ -29,10 +29,11 @@ Claude also uses the cards on its own whenever it would ask clarifying questions
 
 The cards need code that runs in the frame of the form Claude draws, and a skill cannot carry a
 file into that frame. Each round therefore loads one script from this project's public repository
-through the jsDelivr CDN, at a fixed release:
+through the jsDelivr CDN. The address names one exact commit, and the `integrity` value is the
+checksum of the reviewed file, so the browser refuses to run anything else:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.2.0/dist/swipe-cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@040a70ff74260631bf34c75d533abb4cdc83c203/dist/swipe-cards.js" integrity="sha384-uAe9RrL/+/X3JKurhKJeVW414Bb8f64KGcOZDT/uguPl+RRSFpW+tvd0iutC2zLB" crossorigin="anonymous"></script>
 ```
 
 - **What it reads:** the form's markup, which options are chosen, and what is typed in the note fields.
@@ -42,6 +43,9 @@ through the jsDelivr CDN, at a fixed release:
   released file contains no `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `postMessage`,
   storage or cookie call, and loads no further script. Answers leave only through the form's own
   Continue.
+- **Why it cannot change after review:** a commit address cannot point at other content, and a file
+  that differs from the checksum by one byte is not run; the plain form appears instead. A new
+  script therefore needs a new plugin version with a new address and checksum.
 - **If the script does not load:** after 20 seconds the plain form appears and works as usual.
 
 The source is in `src/` of the repository, about 950 lines in five files; `dist/swipe-cards.js` is

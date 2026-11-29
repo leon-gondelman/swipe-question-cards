@@ -37,10 +37,10 @@ Skills. That copy does not follow this repository; add it again after a new rele
 Claude then draws its question rounds as cards wherever the `show_widget` tool is available. While
 Claude is still writing a round, the card shows its title with moving dots. In Claude Code,
 `/swipe-question-cards:demo` shows a sample deck with small arrows that point out the two swipes.
-Each round loads one script from this repository at a fixed release:
+Each round loads one script from this repository at one exact commit, with a checksum the browser enforces:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.2.0/dist/swipe-cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@040a70ff74260631bf34c75d533abb4cdc83c203/dist/swipe-cards.js" integrity="sha384-uAe9RrL/+/X3JKurhKJeVW414Bb8f64KGcOZDT/uguPl+RRSFpW+tvd0iutC2zLB" crossorigin="anonymous"></script>
 ```
 
 What the script can and cannot do is set out under "Security and trust" below.
@@ -154,9 +154,9 @@ curl -s https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.2.0/d
 | v0.2.0 | `040a70ff74260631bf34c75d533abb4cdc83c203` | `uAe9RrL/+/X3JKurhKJeVW414Bb8f64KGcOZDT/uguPl+RRSFpW+tvd0iutC2zLB` |
 | v0.1.2 | `eb2a5e052e942f39d78bef64706feaf4656f8610` | `iTAjYz4nXXphgjkHrS/8gXBnmp9W6yBEeIywzn8KkBrILRhCtRTexm8IE57GmyI9` |
 
-For a stricter pin, put the commit in the script address in place of the tag
-(`...swipe-question-cards@040a70ff74260631bf34c75d533abb4cdc83c203/dist/swipe-cards.js`): a commit
-address cannot point at different content.
+The script line in the skills names the commit, not the tag, and carries the same checksum as its
+`integrity` value: the browser refuses to run a file that differs from it, and the plain form
+appears instead. Checked in Chrome on claude.ai with a deliberately wrong checksum.
 
 ## Releases and tested surfaces
 

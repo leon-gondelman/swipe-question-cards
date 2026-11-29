@@ -1,7 +1,7 @@
 {
   "name": "swipe-question-cards",
   "displayName": "Swipe question cards",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Asks one to four multiple-choice questions as swipeable cards drawn inline, one question per card",
   "author": {
     "name": "Léon Gondelman"
