@@ -27,8 +27,7 @@ repository at a fixed release:
 <script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.2/dist/swipe-cards.js"></script>
 ```
 
-The script runs inside the form's frame and can read what is typed in that form. It sends nothing
-anywhere, loads nothing else, and a release address always serves the same file.
+What the script can and cannot do is set out under "Security and trust" below.
 ## Build and test
 
 ```
@@ -112,8 +111,56 @@ tapping, so a break in most rows above costs the cards, not the answers.
    form's own Continue on the last card: they should have the same shape.
 4. Repeat at phone width, in light and dark.
 
-Checked so far: claude.ai in Safari on the iOS Simulator and in Chrome on the desktop. Not yet
-checked by the author: the Claude apps for iOS and Android with this release.
+## Security and trust
+
+The script is remote code that runs inside the frame of the form Claude draws. Decide whether to use
+it knowing this:
+
+- **What it reads:** the form's markup, which options are chosen, and what is typed in the note fields.
+- **What it changes:** the layout of that form, and the chosen state of an option when a swipe chooses or
+  clears it.
+- **What it does not do:** it makes no network request, stores nothing and sends no message. The released
+  file contains no `fetch`, `XMLHttpRequest`, `WebSocket`, `sendBeacon`, `postMessage`, storage or cookie
+  call, and loads no further script. Answers leave only through the form's own Continue.
+- **Where to read it:** `src/` holds the source, about 850 lines in five files. `dist/swipe-cards.js` is
+  those files joined, not minified; `node build.mjs` rebuilds it.
+
+A release tag is never moved; a fix gets a new tag. To check that the CDN serves the reviewed file,
+compare its checksum with the table:
+
+```
+curl -s https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.2/dist/swipe-cards.js \
+  | openssl dgst -sha384 -binary | openssl base64 -A
+```
+
+| Release | Commit | SHA-384 of `dist/swipe-cards.js` (base64) |
+|---|---|---|
+| v0.1.2 | `eb2a5e052e942f39d78bef64706feaf4656f8610` | `iTAjYz4nXXphgjkHrS/8gXBnmp9W6yBEeIywzn8KkBrILRhCtRTexm8IE57GmyI9` |
+
+For a stricter pin, put the commit in the script address in place of the tag
+(`...swipe-question-cards@eb2a5e052e942f39d78bef64706feaf4656f8610/dist/swipe-cards.js`): a commit
+address cannot point at different content.
+
+## Releases and tested surfaces
+
+State on 29 November 2026.
+
+| Surface | Release | Result |
+|---|---|---|
+| claude.ai in Safari, iOS Simulator (iPhone 16 Pro) | v0.1.0 | Whole rounds played: tap, swipes, several answers, note, sending; light and dark |
+| claude.ai in Chrome, macOS | v0.1.0 | Deck drawn and looked at; no whole round played |
+| Claude app for iOS | v0.1.0 or v0.1.1 | Rounds answered and sent, notes arrive; three defects found, fixed in v0.1.2 |
+| Any Claude surface | v0.1.2 | Not yet run; local tests only |
+| Claude app for Android; Claude Code | any | Not tested |
+
+## Troubleshooting
+
+| What you see | Likely cause | What to do |
+|---|---|---|
+| Claude asks in plain text or with its own question card | The conversation has no `show_widget` tool, or the skill is switched off | Switch the skill on. The cards need a surface where Claude can draw inline widgets |
+| Only the card's header for 20 seconds, then the plain form | The script did not load: a network filter, or the CDN is unreachable | Answer in the plain form. Check that `cdn.jsdelivr.net` can be reached |
+| All questions in one long list while Claude writes, cards afterwards | An older copy of the skill, without the style line | Add the current skill again |
+| Options cannot be chosen, or the buttons look like plain browser buttons | The app's form changed | See "Conditions under which the cards stop working" and open an issue |
 
 ## License
 
