@@ -5,6 +5,9 @@ right answers, a swipe to the left skips, and one tap on the last card sends eve
 
 ![A round of three questions answered by swipe and tap](docs/round.gif)
 
+*A round of three questions on claude.ai, recorded in the iOS Simulator: a swipe to the right takes the
+recommended option, a tap chooses another, two ticks and Done answer a several-answers card.*
+
 The cards are drawn on the inline form that Claude shows with its `show_widget` tool. The form keeps
 the selection and sends the answers with its own Continue; the script only turns the form into a
 deck and never sends anything. Buttons take the form's own look: the style rules of its Skip and
@@ -69,6 +72,8 @@ its look is assumed, not the real one.
 - No `style`, `hidden` or `aria-pressed` in the markup; every button has `type="button"`.
 
 ## Gestures and keys
+
+![A swipe to the right with the stamp naming the chosen option](docs/swipe.gif)
 
 Swipe right: keep the choice or take the recommended option. Swipe left or Skip: drop the options
 (a typed note is kept). Vertical drags scroll the page. Arrow keys act as swipes, keys 1 to 5 choose
