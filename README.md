@@ -48,7 +48,7 @@ What the script can and cannot do is set out under "Security and trust" below.
 ```
 node build.mjs                          # writes dist/swipe-cards.js and dist/sample.html
 node --test test/                       # state tests of src/deck.js
-python3 test/gesture_smoke.py     # 12 checks, Chromium with emulated touch, about 50 s
+python3 test/gesture_smoke.py     # 19 checks of touch, mouse and trackpad in Chromium, about 40 s
 python3 test/gesture_smoke.py --shots   # also screenshots per card into test/shots/
 ```
 
@@ -92,8 +92,9 @@ its look is assumed, not the real one.
 ## Gestures and keys
 
 Swipe right: keep the choice or take the recommended option. Swipe left or Skip: drop the options
-(a typed note is kept). Vertical drags scroll the page. Arrow keys act as swipes, keys 1 to 5 choose
-a row; neither applies while the note field has focus.
+(a typed note is kept). A swipe is a finger drag on a touch screen, a drag with the mouse button held,
+or a two-finger sideways scroll on a trackpad. Vertical drags and scrolls move the page. Arrow keys
+act as swipes, keys 1 to 5 choose a row; neither applies while the note field has focus.
 
 ## Conditions under which the cards stop working
 

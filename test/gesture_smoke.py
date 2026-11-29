@@ -109,6 +109,25 @@ class Page:
         self.page.wait_for_timeout(60)
         self.settle()
 
+    def mouse_drag(self, dx, dy=0, steps=8, step_ms=12, hold_ms=0):
+        sx, sy = self.grip()
+        m = self.page.mouse
+        m.move(sx, sy)
+        m.down()
+        self.page.wait_for_timeout(hold_ms)
+        for n in range(1, steps + 1):
+            self.page.wait_for_timeout(step_ms)
+            m.move(sx + dx * n / steps, sy + dy * n / steps)
+        m.up()
+        self.page.wait_for_timeout(40)
+
+    def wheel(self, dx, dy=0, times=1, step_ms=16):
+        sx, sy = self.grip()
+        self.page.mouse.move(sx, sy)
+        for _ in range(times):
+            self.page.mouse.wheel(dx, dy)
+            self.page.wait_for_timeout(step_ms)
+
     def row(self, k):
         return f".sc-card:not(.sc-off) .elicit-pill:nth-of-type({k + 1})"
 
@@ -250,6 +269,68 @@ def c_adopted_button_look(p):
     ok("computed fallback carries the sizes", "padding:0px 13px" in css and "height:36px" in css, css[:160])
 
 
+def c_mouse_drag_right_is_first_option(p):
+    p.mouse_drag(120)
+    p.settle()
+    eq("pressed", p.pressed(), ["Ten papers"])
+    eq("caption", p.caption(), "2 of 4")
+
+
+def c_mouse_drag_left_skips(p):
+    p.mouse_drag(-120)
+    p.settle()
+    eq("pressed", p.pressed(), [])
+    eq("caption", p.caption(), "2 of 4")
+
+
+def c_mouse_slow_click_still_chooses(p):
+    x, y = p.centre(p.row(1))
+    p.page.mouse.move(x, y)
+    p.page.mouse.down()
+    p.page.wait_for_timeout(700)
+    p.page.mouse.up()
+    p.settle()
+    eq("pressed", p.pressed(), ["Systematic review"])
+    eq("caption", p.caption(), "2 of 4")
+
+
+def c_mouse_short_drag_springs_back(p):
+    p.mouse_drag(50, steps=10, step_ms=40)
+    p.settle()
+    eq("caption", p.caption(), "1 of 4")
+    eq("transform", p.transform(), "")
+    eq("pressed", p.pressed(), [])
+
+
+def c_trackpad_swipes_once_per_scroll(p):
+    p.wheel(-30, times=5)            # fingers to the right
+    p.wheel(-30, times=12)           # the rest of the same scroll
+    p.settle()
+    eq("pressed", p.pressed(), ["Ten papers"])
+    eq("caption after one scroll", p.caption(), "2 of 4")
+    p.wheel(30, times=10)            # fingers to the left (the emulated screen halves the deltas)
+    p.settle()
+    eq("caption after the second scroll", p.caption(), "3 of 4")
+
+
+def c_trackpad_short_scroll_springs_back(p):
+    p.wheel(-20, times=2)
+    ok("card follows the fingers", p.transform().startswith("translateX(") and "translateX(0px)" not in p.transform(),
+       p.transform())
+    p.settle()
+    eq("caption", p.caption(), "1 of 4")
+    eq("transform", p.transform(), "")
+    eq("pressed", p.pressed(), [])
+
+
+def c_trackpad_vertical_scroll_passes(p):
+    y0 = p.page.evaluate("scrollY")
+    p.wheel(4, 120, times=4)
+    p.settle()
+    eq("caption", p.caption(), "1 of 4")
+    ok("page scrolled", p.page.evaluate("scrollY") > y0 + 50, p.page.evaluate("scrollY"))
+
+
 def c_no_console_errors(p):
     p.swipe(120)
     p.page.keyboard.press("Tab")
@@ -261,7 +342,9 @@ def c_no_console_errors(p):
 CHECKS = [c_tap_chooses_and_advances, c_right_swipe_is_first_option, c_left_swipe_skips,
           c_short_drag_springs_back, c_vertical_drag_does_nothing, c_several_answers_need_done,
           c_back_restores_state, c_note_then_continue, c_summary_and_host_send, c_adopted_button_look,
-          c_no_console_errors]
+          c_mouse_drag_right_is_first_option, c_mouse_drag_left_skips, c_mouse_slow_click_still_chooses,
+          c_mouse_short_drag_springs_back, c_trackpad_swipes_once_per_scroll,
+          c_trackpad_short_scroll_springs_back, c_trackpad_vertical_scroll_passes, c_no_console_errors]
 
 
 def shots(browser, base):
