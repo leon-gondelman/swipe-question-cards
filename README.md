@@ -1,18 +1,38 @@
-# Swipe question cards for a host form
+# Swipe question cards
 
-`dist/swipe-cards.js` turns every `form.elicit` on the page into a deck of cards, one question per
-card. A tap on a row or a sideways swipe answers. The host keeps the selection (`aria-pressed` on its
-pills) and sends the answers with its own Continue on the last card; the script never sends anything.
-Buttons take the host's own look: the rules of `.elicit-skip` / `.elicit-submit` are copied for
-`.sc-ghost` / `.sc-primary`, or, when no rule can be read, their computed values.
+Question rounds in a Claude chat as a deck of cards: one question per card, a tap or a swipe to the
+right answers, a swipe to the left skips, and one tap on the last card sends everything.
 
+![A round of three questions answered by swipe and tap](docs/round.gif)
+
+The cards are drawn on the inline form that Claude shows with its `show_widget` tool. The form keeps
+the selection and sends the answers with its own Continue; the script only turns the form into a
+deck and never sends anything. Buttons take the form's own look: the style rules of its Skip and
+Continue buttons are copied at run time, so the cards follow the app on desktop and phone, in light
+and dark.
+
+This is an independent project. It is not made, reviewed or endorsed by Anthropic.
+
+## Use in Claude
+
+Add the skill in `skill/swipe-question-cards/` to Claude (in claude.ai under Customize, then
+Skills; in Claude Code, copy the folder to `~/.claude/skills/`). Claude then draws its question
+rounds as cards wherever the `show_widget` tool is available. Each round loads one script from this
+repository at a fixed release:
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.1/dist/swipe-cards.js"></script>
+```
+
+The script runs inside the form's frame and can read what is typed in that form. It sends nothing
+anywhere, loads nothing else, and a release address always serves the same file.
 ## Build and test
 
 ```
-node cards/build.mjs                    # writes dist/swipe-cards.js and dist/sample.html
-node --test cards/test/                 # state tests of src/deck.js
-python3 cards/test/gesture_smoke.py     # 12 checks, Chromium with emulated touch, about 50 s
-python3 cards/test/gesture_smoke.py --shots   # also screenshots per card into test/shots/
+node build.mjs                          # writes dist/swipe-cards.js and dist/sample.html
+node --test test/                       # state tests of src/deck.js
+python3 test/gesture_smoke.py     # 12 checks, Chromium with emulated touch, about 50 s
+python3 test/gesture_smoke.py --shots   # also screenshots per card into test/shots/
 ```
 
 Sources, concatenated in this order inside one IIFE: `src/deck.js` (state, no DOM),
@@ -53,3 +73,39 @@ its look is assumed, not the real one.
 Swipe right: keep the choice or take the recommended option. Swipe left or Skip: drop the options
 (a typed note is kept). Vertical drags scroll the page. Arrow keys act as swipes, keys 1 to 5 choose
 a row; neither applies while the note field has focus.
+
+## Conditions under which the cards stop working
+
+The form belongs to the Claude app and is not a public interface. Its guide for the model says the
+form takes no script and is not to be restyled; the cards add a script and adjust the option rows.
+Everything below worked on 29 November 2026 and can change without notice.
+
+| The cards rely on | Sign that it changed | Place to fix |
+|---|---|---|
+| The form's class names: `form.elicit`, `.elicit-header`, `.elicit-body`, `.elicit-group`, `.elicit-question`, `.elicit-pills`, `.elicit-pill`, `.elicit-textarea`, `.elicit-footer`, `.elicit-skip`, `.elicit-submit` | The plain form appears, or cards appear with parts missing | The selectors at the top of `src/view.js` and the pairs in `src/adopt.js` |
+| The app setting `aria-pressed` on an option when it is clicked, also when the click comes from the script | A tap or a swipe to the right does not move to the next card | Host detection in `src/view.js` (search for "host detection") |
+| The app collecting, on its Continue, the groups the script has hidden and the note fields it has added | The sent line lacks answers or notes | `src/view.js`: show every group again before sending, or write the note fields into the deck markup |
+| Scripts being allowed beside the form, with `cdn.jsdelivr.net` as an allowed source | The plain form appears and stays usable by tapping | No fix in the code. Put the built script inline in the widget, or serve it from another allowed source |
+| The style rules of `.elicit-skip` and `.elicit-submit` being readable | Back, Skip, Continue and Done look like plain browser buttons | `src/adopt.js`: the selector pairs and the computed-style fallback |
+| The app's CSS variables `--text-muted`, `--text-secondary`, `--bg-accent`, `--text-accent`, `--border-accent`, `--surface-2`, `--radius` | The stamp, the "Recommended" label or the captions lose their colors | `src/cards.css` |
+| The form of the sent line: `Title — Label: value · Label: value`, labels made from `data-name` | Claude misreads the answers | The section "The answer" in the skill |
+| GitHub and jsDelivr serving the release | The plain form appears | Host the file at another allowed source and change the script line in the skill |
+
+When the script does not run at all, the user still sees Claude's ordinary form and can answer by
+tapping, so a break in most rows above costs the cards, not the answers.
+
+## Check after a change of the app
+
+1. In a chat, ask Claude to show the form from `dist/sample.html` with the script line above.
+2. Tap an option, swipe a card to the right, tick two rows on the several-answers card, type a note,
+   swipe one card to the left, then press Continue on the last card.
+3. Compare the sent line with what you chose. Look at Back, Skip, Continue and Done next to the
+   form's own Continue on the last card: they should have the same shape.
+4. Repeat at phone width, in light and dark.
+
+Checked so far: claude.ai in Safari on the iOS Simulator and in Chrome on the desktop. Not yet
+checked by the author: the Claude apps for iOS and Android with this release.
+
+## License
+
+MIT, see `LICENSE`.

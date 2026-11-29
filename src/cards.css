@@ -1,7 +1,8 @@
 /* cards.css: layout of the deck and the swipe stamp. No button or pill skin: buttons take the host's
    look through adopt.js, pills keep the host's look. Colors come from host variables only. */
 
-.sc-on { position: relative; display: flex; flex-direction: column; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.sc-on { position: relative; display: flex; flex-direction: column; touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.sc-on textarea { -webkit-user-select: text; user-select: text; }
 .sc-on > .elicit-body { flex: 1 1 auto; display: flex; flex-direction: column; }
 .sc-off { display: none !important; }
 

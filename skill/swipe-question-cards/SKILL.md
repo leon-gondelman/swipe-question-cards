@@ -33,7 +33,7 @@ Pass exactly this to `show_widget`, with your own title, questions and options. 
 </div></div>
 </div>
 <div class="elicit-footer"><button type="button" class="elicit-skip">Skip</button><button type="button" class="elicit-submit">Continue</button></div></form>
-<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.0/dist/swipe-cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.1/dist/swipe-cards.js"></script>
 ```
 
 ## Rules for the deck
