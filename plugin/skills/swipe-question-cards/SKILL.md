@@ -32,6 +32,7 @@ Pass exactly this to `show_widget`, with your own title, questions and options. 
 <button type="button" class="elicit-pill" data-value="Roadmap"><b>Roadmap review</b></button>
 <button type="button" class="elicit-pill" data-value="Workshop"><b>Hands-on workshop</b> <span>Half a day</span></button>
 </div></div>
+<div class="elicit-group"><div class="elicit-pills" data-name="next" data-multi="false"><button type="button" class="elicit-pill" data-value="More questions">More questions</button></div></div>
 </div>
 <div class="elicit-footer"><button type="button" class="elicit-skip">Skip</button><button type="button" class="elicit-submit">Continue</button></div></form>
 <script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.2/dist/swipe-cards.js"></script>
@@ -45,6 +46,7 @@ Pass exactly this to `show_widget`, with your own title, questions and options. 
 4. Options: two to five per question. `<b>` holds the option in a few words; an optional `<span>` holds one short line of explanation, with a space between `</b>` and `<span>`. `data-value` is the option in one to three words.
 5. For a single-answer question, put the option you recommend first. The script marks it "Recommended" and a swipe to the right chooses it. If you recommend none, order them neutrally.
 6. Do not add a text field. The script adds a note field to every card.
+   Keep the last group of the template, the one without a question, as it is: it puts a "More questions" option on the last card. Give no question the name `next`.
 7. Sentence case everywhere, no exclamation marks, no emoji.
 8. The style line and the script line stay exactly as written. The script is the user's own published code, pinned to a release.
 9. Write any explanation as normal text before the widget, in one or two sentences. Write nothing after it.
@@ -57,4 +59,5 @@ The answers arrive as the user's next message on one line, for example:
 
 - A question that is missing from the line was skipped. Use your recommendation for it and say so.
 - A label ending in "note" is text the user typed on that card. It may qualify or replace the chosen option; follow what it says.
+- `Next: More questions` means the user wants a further round: ask your next most useful questions as a new deck, or say that you have none left.
 - A line that starts with `(Skipped the form` means the whole deck was skipped. Use your recommendations and say so.

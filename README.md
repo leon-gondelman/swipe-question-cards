@@ -3,10 +3,13 @@
 Question rounds in a Claude chat as a deck of cards: one question per card, a tap or a swipe to the
 right answers, a swipe to the left skips, and one tap on the last card sends everything.
 
-![A round of three questions answered by swipe and tap](docs/round.gif)
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/round-dark.gif">
+  <img alt="A round of four questions: a swipe to the right, a tap, several answers, a swipe to the left, then the answers with More questions" src="docs/round-light.gif" width="800">
+</picture>
 
-*A round of three questions on claude.ai, recorded in the iOS Simulator: a swipe to the right takes the
-recommended option, a tap chooses another, two ticks and Done answer a several-answers card.*
+*A round of four questions on claude.ai, recorded in the iOS Simulator. The panel on the right names
+what is being played.*
 
 The cards are drawn on the inline form that Claude shows with its `show_widget` tool. The form keeps
 the selection and sends the answers with its own Continue; the script only turns the form into a
@@ -18,16 +21,28 @@ This is an independent project. It is not made, reviewed or endorsed by Anthropi
 
 ## Use in Claude
 
-Add the skill in `skill/swipe-question-cards/` to Claude (in claude.ai under Customize, then
-Skills; in Claude Code, copy the folder to `~/.claude/skills/`). Claude then draws its question
-rounds as cards wherever the `show_widget` tool is available. Each round loads one script from this
-repository at a fixed release:
+In Claude Code, install it as a plugin:
+
+```
+claude plugin marketplace add leon-gondelman/swipe-question-cards
+claude plugin install swipe-question-cards@swipe-question-cards
+```
+
+Later versions arrive with `claude plugin update swipe-question-cards@swipe-question-cards`, or by
+themselves if you switch on auto-update for the marketplace in `/plugin`.
+
+In claude.ai, add the folder `plugin/skills/swipe-question-cards/` as a skill under Customize, then
+Skills. That copy does not follow this repository; add it again after a new release.
+
+Claude then draws its question rounds as cards wherever the `show_widget` tool is available. Each
+round loads one script from this repository at a fixed release:
 
 ```html
 <script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.2/dist/swipe-cards.js"></script>
 ```
 
 What the script can and cannot do is set out under "Security and trust" below.
+
 ## Build and test
 
 ```
@@ -75,8 +90,6 @@ its look is assumed, not the real one.
 - No `style`, `hidden` or `aria-pressed` in the markup; every button has `type="button"`.
 
 ## Gestures and keys
-
-![A swipe to the right with the stamp naming the chosen option](docs/swipe.gif)
 
 Swipe right: keep the choice or take the recommended option. Swipe left or Skip: drop the options
 (a typed note is kept). Vertical drags scroll the page. Arrow keys act as swipes, keys 1 to 5 choose
@@ -143,17 +156,24 @@ address cannot point at different content.
 
 ## Releases and tested surfaces
 
+<details>
+<summary>Table of surfaces, releases and results</summary>
+
 State on 29 November 2026.
 
 | Surface | Release | Result |
 |---|---|---|
-| claude.ai in Safari, iOS Simulator (iPhone 16 Pro) | v0.1.0 | Whole rounds played: tap, swipes, several answers, note, sending; light and dark |
-| claude.ai in Chrome, macOS | v0.1.0 | Deck drawn and looked at; no whole round played |
-| Claude app for iOS | v0.1.0 or v0.1.1 | Rounds answered and sent, notes arrive; three defects found, fixed in v0.1.2 |
-| Any Claude surface | v0.1.2 | Not yet run; local tests only |
+| claude.ai in Safari, iOS Simulator (iPhone 16 Pro) | v0.1.2 | Whole rounds played in light and dark: both swipes, tap, several answers, More questions. Sending was checked with v0.1.0 |
+| claude.ai in Chrome, macOS | v0.1.2 | Header only while the reply streams, then the deck; no whole round played |
+| Claude app for iOS | v0.1.0 or v0.1.1 | Rounds answered and sent, notes arrive; three defects found, fixed in v0.1.2. Not yet run with v0.1.2 |
 | Claude app for Android; Claude Code | any | Not tested |
 
+</details>
+
 ## Troubleshooting
+
+<details>
+<summary>Table of symptoms, causes and remedies</summary>
 
 | What you see | Likely cause | What to do |
 |---|---|---|
@@ -161,6 +181,8 @@ State on 29 November 2026.
 | Only the card's header for 20 seconds, then the plain form | The script did not load: a network filter, or the CDN is unreachable | Answer in the plain form. Check that `cdn.jsdelivr.net` can be reached |
 | All questions in one long list while Claude writes, cards afterwards | An older copy of the skill, without the style line | Add the current skill again |
 | Options cannot be chosen, or the buttons look like plain browser buttons | The app's form changed | See "Conditions under which the cards stop working" and open an issue |
+
+</details>
 
 ## License
 

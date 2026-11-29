@@ -1,0 +1,14 @@
+{
+  "name": "swipe-question-cards",
+  "description": "Question rounds in Claude as swipeable cards",
+  "owner": {
+    "name": "Léon Gondelman"
+  },
+  "plugins": [
+    {
+      "name": "swipe-question-cards",
+      "source": "./plugin",
+      "description": "Asks one to four multiple-choice questions as swipeable cards drawn inline, one question per card"
+    }
+  ]
+}
