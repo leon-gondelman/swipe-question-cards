@@ -156,7 +156,7 @@ def c_short_drag_springs_back(p):
     stamp = p.js("(()=>{const s=document.querySelector('.sc-stamp'),h=document.querySelector('.elicit-header');"
                  "return [s.textContent,+getComputedStyle(s).opacity,s.getBoundingClientRect().top>=h.getBoundingClientRect().bottom]})()")
     eq("stamp text", stamp[0], "Ten papers")
-    ok("stamp opacity grows with distance", 0.5 < stamp[1] < 0.8, stamp)
+    ok("stamp fully visible from 40 px of drag", stamp[1] >= 0.99, stamp)
     ok("stamp below the header", stamp[2])
     p.touch("touchEnd")
     p.settle()

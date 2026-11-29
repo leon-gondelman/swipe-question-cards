@@ -270,8 +270,8 @@ function mountCards(form) {
       }
     }
     stamp.textContent = text;
-    stamp.style.top = (head ? head.offsetTop + head.offsetHeight + 8 : 8) + "px";
-    stamp.style.opacity = String(amount);
+    /* Fully visible from 40 px of drag, so the word is never half transparent over the text. */
+    stamp.style.opacity = String(Math.min(1, amount * 1.8));
   }
 
   function transition(dir) {
