@@ -34,11 +34,13 @@ themselves if you switch on auto-update for the marketplace in `/plugin`.
 In claude.ai, add the folder `plugin/skills/swipe-question-cards/` as a skill under Customize, then
 Skills. That copy does not follow this repository; add it again after a new release.
 
-Claude then draws its question rounds as cards wherever the `show_widget` tool is available. Each
-round loads one script from this repository at a fixed release:
+Claude then draws its question rounds as cards wherever the `show_widget` tool is available. While
+Claude is still writing a round, the card shows its title with moving dots. In Claude Code,
+`/swipe-question-cards:demo` shows a sample deck with small arrows that point out the two swipes.
+Each round loads one script from this repository at a fixed release:
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.2/dist/swipe-cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.2.0/dist/swipe-cards.js"></script>
 ```
 
 What the script can and cannot do is set out under "Security and trust" below.
@@ -143,16 +145,17 @@ A release tag is never moved; a fix gets a new tag. To check that the CDN serves
 compare its checksum with the table:
 
 ```
-curl -s https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.2/dist/swipe-cards.js \
+curl -s https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.2.0/dist/swipe-cards.js \
   | openssl dgst -sha384 -binary | openssl base64 -A
 ```
 
 | Release | Commit | SHA-384 of `dist/swipe-cards.js` (base64) |
 |---|---|---|
+| v0.2.0 | `040a70ff74260631bf34c75d533abb4cdc83c203` | `uAe9RrL/+/X3JKurhKJeVW414Bb8f64KGcOZDT/uguPl+RRSFpW+tvd0iutC2zLB` |
 | v0.1.2 | `eb2a5e052e942f39d78bef64706feaf4656f8610` | `iTAjYz4nXXphgjkHrS/8gXBnmp9W6yBEeIywzn8KkBrILRhCtRTexm8IE57GmyI9` |
 
 For a stricter pin, put the commit in the script address in place of the tag
-(`...swipe-question-cards@eb2a5e052e942f39d78bef64706feaf4656f8610/dist/swipe-cards.js`): a commit
+(`...swipe-question-cards@040a70ff74260631bf34c75d533abb4cdc83c203/dist/swipe-cards.js`): a commit
 address cannot point at different content.
 
 ## Releases and tested surfaces
@@ -164,8 +167,8 @@ State on 29 November 2026.
 
 | Surface | Release | Result |
 |---|---|---|
-| claude.ai in Safari, iOS Simulator (iPhone 16 Pro) | v0.1.2 | Whole rounds played in light and dark: both swipes, tap, several answers, More questions. Sending was checked with v0.1.0 |
-| claude.ai in Chrome, macOS | v0.1.2 | Header only while the reply streams, then the deck; no whole round played |
+| claude.ai in Safari, iOS Simulator (iPhone 16 Pro) | v0.2.0 | Deck with the demo arrows shown; a swipe to the right and one to the left each moved one card. Whole rounds in light and dark were played with v0.1.2, sending with v0.1.0 |
+| claude.ai in Chrome, macOS | v0.2.0 | Deck with the demo arrows shown; a drag with the mouse and a sideways scroll each moved one card. The scroll was simulated: a real trackpad, its coasting and the browser's own two-finger back gesture are not tested |
 | Claude app for iOS | v0.1.0 or v0.1.1 | Rounds answered and sent, notes arrive; three defects found, fixed in v0.1.2. Not yet run with v0.1.2 |
 | Claude app for Android; Claude Code | any | Not tested |
 
