@@ -1,5 +1,6 @@
 {
   "name": "swipe-question-cards",
+  "displayName": "Swipe question cards",
   "version": "0.2.0",
   "description": "Asks one to four multiple-choice questions as swipeable cards drawn inline, one question per card",
   "author": {
@@ -8,5 +9,7 @@
   "license": "MIT",
   "homepage": "https://github.com/leon-gondelman/swipe-question-cards",
   "repository": "https://github.com/leon-gondelman/swipe-question-cards",
+  "documentationUrl": "https://github.com/leon-gondelman/swipe-question-cards#readme",
+  "supportUrl": "https://github.com/leon-gondelman/swipe-question-cards/issues",
   "keywords": ["questions", "cards", "swipe", "skill"]
 }
