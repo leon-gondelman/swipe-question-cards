@@ -55,3 +55,14 @@
 @media (prefers-reduced-motion: reduce) { .sc-anim { transition: none; } }
 
 .sc-live { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* Demo hints: a small circled arrow that moves a little, three times. */
+.sc-hints .sc-rec::after, .sc-hints .sc-skip::before {
+  display: inline-grid; place-items: center; width: 18px; height: 18px; box-sizing: border-box;
+  border: 1px solid currentColor; border-radius: 50%; font-size: 11px; line-height: 1; vertical-align: -4px;
+}
+.sc-hints .sc-rec::after { content: "\2192"; margin-left: 6px; animation: sc-nudge-r 1.4s ease-in-out 3; }
+.sc-hints .sc-skip::before { content: "\2190"; margin-right: 6px; animation: sc-nudge-l 1.4s ease-in-out 3; }
+@keyframes sc-nudge-r { 50% { transform: translateX(5px); } }
+@keyframes sc-nudge-l { 50% { transform: translateX(-5px); } }
+@media (prefers-reduced-motion: reduce) { .sc-hints .sc-rec::after, .sc-hints .sc-skip::before { animation: none; } }

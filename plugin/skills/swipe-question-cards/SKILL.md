@@ -15,10 +15,10 @@ Draw the questions with `show_widget` as one standard inline form followed by on
 
 ## Template
 
-Pass exactly this to `show_widget`, with your own title, questions and options. Keep the first line and the last line as they are: the style line shows only the card's header while your reply is still streaming, and the script line builds the deck when it ends. Add no other style, no other script and no text inside the widget.
+Pass exactly this to `show_widget`, with your own title, questions and options. Keep the first line and the last line as they are: the style line shows only the card's header, with dots after the title, while your reply is still streaming, and the script line builds the deck when it ends. Add no other style, no other script and no text inside the widget.
 
 ```html
-<style>form.elicit:not(.sc-on){max-height:46px;overflow:hidden;animation:sc-wait 0s 20s forwards}@keyframes sc-wait{to{max-height:none;overflow:visible}}</style>
+<style>form.elicit:not(.sc-on){max-height:46px;overflow:hidden;animation:sc-wait 0s 20s forwards}@keyframes sc-wait{to{max-height:none;overflow:visible}}form.elicit:not(.sc-on) .elicit-header span::after{content:"";animation:sc-dots 1.2s steps(1,end) 16}@keyframes sc-dots{25%{content:"."}50%{content:".."}75%{content:"..."}}</style>
 <form class="elicit"><div class="elicit-header"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M11.586 2a1.5 1.5 0 0 1 1.06.44l2.914 2.914a1.5 1.5 0 0 1 .44 1.06V16.5a1.5 1.5 0 0 1-1.5 1.5h-9a1.5 1.5 0 0 1-1.492-1.347L4 16.5v-13A1.5 1.5 0 0 1 5.5 2zM5.5 3a.5.5 0 0 0-.5.5v13a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5V7h-2.5A1.5 1.5 0 0 1 11 5.5V3zm7.04 10.304a.5.5 0 0 1 .92.392c-.295.69-.871 1.304-1.66 1.304-.487 0-.892-.234-1.2-.574-.309.34-.713.574-1.2.574-.486 0-.892-.233-1.2-.574-.31.34-.714.574-1.2.574a.5.5 0 0 1 0-1c.212 0 .52-.18.74-.696l.034-.067a.5.5 0 0 1 .886.067c.221.516.528.696.74.696.213 0 .52-.18.74-.696l.035-.067a.5.5 0 0 1 .885.067c.22.516.527.696.74.696s.519-.18.74-.696m0-4a.5.5 0 0 1 .92.392c-.295.69-.871 1.304-1.66 1.304-.487 0-.892-.234-1.2-.574-.309.34-.713.574-1.2.574-.486 0-.892-.233-1.2-.574-.31.34-.714.574-1.2.574a.5.5 0 0 1 0-1c.212 0 .52-.18.74-.696l.034-.067a.5.5 0 0 1 .886.067c.221.516.528.696.74.696.213 0 .52-.18.74-.696l.035-.067a.5.5 0 0 1 .885.067c.22.516.527.696.74.696s.519-.18.74-.696M12 5.5a.5.5 0 0 0 .5.5h2.293L12 3.207z"/></svg><span>Trip details</span></div>
 <div class="elicit-body">
 <div class="elicit-group"><label class="elicit-question">Where should the offsite take place?</label>
@@ -35,7 +35,7 @@ Pass exactly this to `show_widget`, with your own title, questions and options. 
 <div class="elicit-group"><div class="elicit-pills" data-name="next" data-multi="false"><button type="button" class="elicit-pill" data-value="More questions">More questions</button></div></div>
 </div>
 <div class="elicit-footer"><button type="button" class="elicit-skip">Skip</button><button type="button" class="elicit-submit">Continue</button></div></form>
-<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.1.2/dist/swipe-cards.js"></script>
+<script src="https://cdn.jsdelivr.net/gh/leon-gondelman/swipe-question-cards@v0.2.0/dist/swipe-cards.js"></script>
 ```
 
 ## Rules for the deck
@@ -50,6 +50,10 @@ Pass exactly this to `show_widget`, with your own title, questions and options. 
 7. Sentence case everywhere, no exclamation marks, no emoji.
 8. The style line and the script line stay exactly as written. The script is the user's own published code, pinned to a release.
 9. Write any explanation as normal text before the widget, in one or two sentences. Write nothing after it.
+
+## Demo
+
+When the user asks to see a demo of the swipe cards, draw the template's own sample deck with `data-hints` added to the form tag (`<form class="elicit" data-hints>`). The hints are small arrows beside "Recommended" and "Skip" that go away after the first card. Say in one sentence before the deck that it is a sample and that nothing will be acted on. Use `data-hints` only for a demo.
 
 ## The answer
 

@@ -99,6 +99,8 @@ function mountCards(form) {
 
   /* ---- our parts ---- */
   form.classList.add("sc-on");
+  /* Demo mode: arrows beside "Recommended" and "Skip" until the first card is answered or skipped. */
+  if (form.hasAttribute("data-hints")) form.classList.add("sc-hints");
   var cap = el("span", "sc-cap");
   cap.setAttribute("aria-hidden", "true");
   if (head) {
@@ -119,6 +121,7 @@ function mountCards(form) {
   var back = button("sc-ghost", "Back");
   var right = el("span", "sc-right");
   var skip = button("sc-ghost", "Skip");
+  skip.classList.add("sc-skip");
   var primary = button("sc-primary", "Continue");
   right.appendChild(skip);
   right.appendChild(primary);
@@ -280,6 +283,7 @@ function mountCards(form) {
   }
 
   function transition(dir) {
+    form.classList.remove("sc-hints");
     var hadFocus = form.contains(doc.activeElement);
     if (reduced()) {
       form.style.transform = "";
