@@ -170,7 +170,9 @@ State on 29 November 2026.
 | claude.ai in Safari, iOS Simulator (iPhone 16 Pro) | v0.2.0 | Deck with the demo arrows shown; a swipe to the right and one to the left each moved one card. Whole rounds in light and dark were played with v0.1.2, sending with v0.1.0 |
 | claude.ai in Chrome, macOS | v0.2.0 | Deck with the demo arrows shown; a drag with the mouse and a sideways scroll each moved one card. The scroll was simulated: a real trackpad, its coasting and the browser's own two-finger back gesture are not tested |
 | Claude app for iOS | v0.1.0 or v0.1.1 | Rounds answered and sent, notes arrive; three defects found, fixed in v0.1.2. Not yet run with v0.1.2 |
-| Claude app for Android; Claude Code | any | Not tested |
+| Code tab of the Claude desktop app, macOS | v0.2.0 | The demo deck is drawn as cards. Swipes and sending not checked |
+| Code session at claude.ai/code in Safari, iOS Simulator (iPhone 16 Pro) | v0.2.0 | The demo deck is drawn as cards; a swipe to the right moved one card. Sending not checked |
+| Claude app for Android; Claude Code in a terminal | any | Not tested |
 
 </details>
 
